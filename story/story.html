@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Chronicles of the Primal Dragons · 塗鴉故事書</title>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu&family=Itim&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fef7e8;
+            font-family: 'Gaegu', 'Itim', 'Comic Neue', cursive;
+            color: #3a2a1f;
+            line-height: 1.65;
+            scroll-behavior: smooth;
+        }
+
+        .story-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 2rem 5rem 2rem;
+        }
+
+        /* animations */
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes doodlePop {
+            0% { opacity: 0; transform: scale(0.7) rotate(-5deg); }
+            80% { transform: scale(1.05) rotate(1deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes separatorGlow {
+            0% { opacity: 0; letter-spacing: 0px; }
+            100% { opacity: 1; letter-spacing: 4px; }
+        }
+        @keyframes btnWiggle {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(3px); }
+            75% { transform: translateX(-2px); }
+            100% { transform: translateX(0); }
+        }
+        .doodle-animate { animation: doodlePop 0.45s cubic-bezier(0.34, 1.2, 0.64, 1) forwards; }
+        .separator-animate { animation: separatorGlow 0.5s ease-out forwards; }
+
+        /* start screen */
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 70vh;
+            text-align: center;
+            gap: 1.5rem;
+        }
+        .story-title {
+            font-size: 3.5rem;
+            font-weight: normal;
+            color: #c46b3f;
+            text-shadow: 3px 3px 0 #f1dbc4;
+            transform: rotate(-0.5deg);
+        }
+        .author-line {
+            font-size: 1.2rem;
+            color: #b0805c;
+            border-top: 2px dotted #ecd9c2;
+            padding-top: 0.8rem;
+            display: inline-block;
+        }
+        .story-blurb {
+            max-width: 500px;
+            background: #fffbf0;
+            padding: 1rem 1.5rem;
+            border-radius: 48px;
+            font-size: 1rem;
+            color: #7c5d42;
+            border: 1px solid #f3e0cf;
+        }
+        .start-btn {
+            background: #fae6d2;
+            border: 2px dashed #c98f65;
+            padding: 0.8rem 2rem;
+            font-size: 1.5rem;
+            font-family: inherit;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #a5532c;
+        }
+        .start-btn:hover {
+            background: #ffe1c4;
+            transform: scale(0.97);
+        }
+
+        /* reading area */
+        .reading-area {
+            display: none;
+        }
+        
+        /* 返回首頁按鈕（右上角） */
+        .home-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #f8eedf;
+            border: 2px dashed #c98f65;
+            border-radius: 60px;
+            width: 52px;
+            height: 52px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a5532c;
+            transition: 0.2s;
+            z-index: 1001;
+            opacity: 0.8;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .home-btn:hover {
+            opacity: 1;
+            background: #ffe1c4;
+            transform: scale(1.02);
+        }
+        
+        .doodle-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 2rem 0 1rem;
+            border-bottom: 2px dotted #ecd3bd;
+            padding-bottom: 0.8rem;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-family: inherit;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            color: #a26e4a;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .tab-btn:hover {
+            background: #fff0e2;
+            transform: translateY(-2px);
+        }
+        .collapsible-panel {
+            background: #fffbf4;
+            border-radius: 48px;
+            margin-bottom: 2rem;
+            padding: 1rem 1.8rem;
+            border: 1px solid #f7e5d6;
+            display: none;
+        }
+        .panel-open { display: block; animation: fadeInUp 0.3s ease-out; }
+        .chapter-list, .illust-list { display: flex; flex-direction: column; gap: 0.6rem; }
+        .chapter-item, .illust-item {
+            cursor: pointer;
+            padding: 0.4rem 1rem;
+            width: fit-content;
+            background: #fff6ed;
+            border-radius: 40px;
+            border: 1px solid #f0dbc8;
+            transition: 0.2s;
+        }
+        .chapter-item:hover, .illust-item:hover {
+            background: #ffe5d1;
+            transform: translateX(6px);
+        }
+        
+        /* 插圖畫廊 - 瀑布流 */
+        .gallery-waterfall {
+            column-count: 3;
+            column-gap: 1.2rem;
+        }
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #fff7ef;
+            border: 1px solid #f0e0cf;
+        }
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .gallery-item img {
+            width: 100%;
+            display: block;
+            border-radius: 28px 28px 0 0;
+        }
+        .gallery-caption {
+            padding: 0.6rem 0.8rem;
+            font-size: 0.85rem;
+            color: #82644a;
+            text-align: center;
+            background: #fffbf4;
+            border-radius: 0 0 28px 28px;
+        }
+        /* Lightbox 彈出視窗 */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+        .lightbox-content {
+            max-width: 85vw;
+            max-height: 85vh;
+            background: #fffef7;
+            border-radius: 32px;
+            padding: 0.8rem;
+            cursor: default;
+            position: relative;
+            border: 2px solid #f3d9c4;
+        }
+        .lightbox-content img {
+            max-width: 100%;
+            max-height: 75vh;
+            border-radius: 24px;
+            display: block;
+        }
+        .lightbox-caption {
+            text-align: center;
+            padding: 0.6rem 1rem;
+            font-size: 1rem;
+            color: #5e4532;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            background: #f8eedf;
+            border: 2px dashed #c98f65;
+            border-radius: 60px;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a5532c;
+            transition: 0.2s;
+        }
+        .lightbox-close:hover {
+            background: #ffe1c4;
+            transform: scale(1.05);
+        }
+        @media (max-width: 900px) {
+            .gallery-waterfall { column-count: 2; }
+        }
+        @media (max-width: 500px) {
+            .gallery-waterfall { column-count: 2; }
+            .lightbox-close { top: -35px; right: -5px; }
+        }
+        
+        /* 角色海報區 */
+        .role-posters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+        .role-card {
+            background: #fff7ef;
+            border-radius: 48px;
+            padding: 1rem;
+            width: 180px;
+            text-align: center;
+            border: 1px solid #f2decb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .poster-img {
+            width: 147px;
+            height: 160px;
+            overflow: hidden;
+            border-radius: 48px;
+            background: #fcebd9;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .poster-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .poster-img span {
+            font-size: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        .role-name { font-size: 1.4rem; font-weight: bold; color: #c46b3f; margin-top: 0.5rem; }
+        .role-desc { font-size: 0.85rem; color: #82644a; margin: 0.4rem 0; }
+        .chat-btn {
+            background: #efe0d1; border: none; border-radius: 40px; padding: 0.3rem 1rem;
+            font-family: inherit; cursor: pointer; margin-top: 0.5rem;
+        }
+        
+        /* 左右插圖 - 彈性尺寸 */
+        .left-doodle .doodle-img {
+            background: transparent;
+            text-align: center;
+        }
+        .left-doodle .doodle-img img {
+            max-width: 100%;
+            max-height: 140px;
+            width: auto;
+            height: auto;
+            border-radius: 24px;
+        }
+        .left-doodle .doodle-img span {
+            font-size: 3.2rem;
+        }
+        
+        .right-doodle .doodle-img {
+            background: transparent;
+            text-align: center;
+        }
+        .right-doodle .doodle-img img {
+            max-width: 100%;
+            max-height: 200px;
+            width: auto;
+            height: auto;
+            border-radius: 24px;
+        }
+        .right-doodle .doodle-img span {
+            font-size: 3.2rem;
+        }
+        
+        /* 社群大頭貼 */
+        .avatar-img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .avatar-emoji {
+            font-size: 2rem;
+        }
+        
+        /* chat modal */
+        .chat-modal {
+            position: fixed;
+            background: #fffef7;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+            border: 2px solid #f3d9c4;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            width: 480px;
+            height: 420px;
+            min-width: 300px;
+            min-height: 280px;
+            bottom: 30px;
+            right: 30px;
+        }
+        .chat-header {
+            background: #ffe2cd;
+            padding: 0.7rem 1rem;
+            border-radius: 28px 28px 0 0;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+            flex-shrink: 0;
+        }
+        .chat-header:active { cursor: grabbing; }
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .font-controls {
+            display: flex;
+            gap: 6px;
+            margin-right: 8px;
+        }
+        .font-btn {
+            background: #f4e8dd;
+            border: none;
+            border-radius: 30px;
+            width: 28px;
+            height: 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.1s;
+        }
+        .font-btn:hover { background: #e6d5c4; }
+        .close-chat {
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            padding: 0 4px;
+        }
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.8rem;
+            background: #fffaf2;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .chat-bubble-user {
+            text-align: right;
+            background: #e6f0e6;
+            padding: 8px 12px;
+            border-radius: 20px;
+            width: fit-content;
+            max-width: 90%;
+            align-self: flex-end;
+        }
+        .chat-bubble-role {
+            text-align: left;
+            background: #f0e3d6;
+            padding: 8px 12px;
+            border-radius: 20px;
+            width: fit-content;
+            max-width: 90%;
+        }
+        .chat-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0.8rem;
+            border-top: 1px solid #f1e1d2;
+            background: #fffaf2;
+            flex-shrink: 0;
+        }
+        .chat-opt {
+            background: #f4e8dd;
+            border: none;
+            border-radius: 30px;
+            padding: 0.3rem 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.1s;
+        }
+        .chat-opt:hover { background: #e6d5c4; }
+        .resize-handle {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 16px;
+            height: 16px;
+            cursor: nw-resize;
+            background: linear-gradient(135deg, transparent 50%, #cfa775 50%);
+            border-radius: 0 0 8px 0;
+            pointer-events: auto;
+            z-index: 10;
+        }
+        /* back to top button */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #f8eedf;
+            border: 2px dashed #c98f65;
+            border-radius: 60px;
+            width: 52px;
+            height: 52px;
+            font-size: 1.6rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a5532c;
+            transition: 0.2s;
+            z-index: 999;
+            opacity: 0.7;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .back-to-top:hover {
+            opacity: 1;
+            background: #ffe1c4;
+            transform: scale(1.02);
+        }
+        /* social posts */
+        .post-card {
+            background: #fffaf0;
+            border-radius: 32px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #f1e0cf;
+        }
+        .post-header { display: flex; align-items: center; gap: 12px; }
+        .post-stats { margin-top: 8px; padding-left: 3rem; display: flex; gap: 1.5rem; align-items: center; }
+        .like-btn, .comment-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: #b46f48;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.1s;
+        }
+        .like-btn:hover, .comment-toggle:hover { transform: scale(1.02); }
+        .like-btn.liked { color: #e34234; }
+        .comments-area { margin-top: 12px; padding-left: 3rem; display: none; }
+        .comments-area.show { display: block; animation: fadeInUp 0.2s ease-out; }
+        .comment-item {
+            background: #fef6ea;
+            border-radius: 24px;
+            padding: 0.5rem 0.8rem;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        .comment-like-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #b46f48;
+            margin-left: 8px;
+            font-size: 0.8rem;
+        }
+        /* chapter blocks */
+        .chapter-block {
+            margin-bottom: 3rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        .left-doodle { 
+            flex: 1.2; 
+            min-width: 100px; 
+            max-width: 160px; 
+            transform: rotate(-1deg);
+            align-self: flex-start;
+        }
+        .mid-story { 
+            flex: 3; 
+            min-width: 220px; 
+            background: transparent;
+        }
+        .right-doodle { 
+            flex: 1.2; 
+            min-width: 100px; 
+            max-width: 160px; 
+            transform: rotate(1deg);
+            align-self: flex-end;
+        }
+        .story-content { font-size: 1.05rem; margin-bottom: 1rem; line-height: 1.7; white-space: pre-wrap; }
+        .continue-wrapper { display: flex; justify-content: center; margin: 0.5rem 0 1rem; }
+        .continue-btn {
+            background: #f8eedf;
+            border: 1.5px dashed #cfa775;
+            padding: 0.4rem 1.5rem;
+            border-radius: 60px;
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .continue-btn:hover { background: #ffebd2; animation: btnWiggle 0.3s ease-in-out; }
+        .chapter-separator {
+            text-align: center;
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            color: #deb887;
+            margin: 1rem 0 2rem;
+            opacity: 0;
+        }
+        @media (max-width: 700px) {
+            .left-doodle { min-width: 80px; max-width: 120px; }
+            .right-doodle { min-width: 80px; max-width: 120px; }
+            .chapter-block { gap: 0.8rem; }
+            .chat-modal { width: 90vw; height: 60vh; right: 5vw; bottom: 20px; }
+            .back-to-top { bottom: 20px; right: 20px; width: 44px; height: 44px; font-size: 1.3rem; }
+            .home-btn { top: 10px; right: 10px; width: 44px; height: 44px; font-size: 1.2rem; }
+        }
+        .about-text { font-size: 1rem; line-height: 1.6; color: #5e4532; background: #fff9f0; padding: 1rem; border-radius: 32px; margin-top: 0.8rem; }
+        .about-meta { margin: 0.5rem 0; }
+    </style>
+</head>
+<body>
+<div class="story-container" id="appContainer">
+    <!-- start screen -->
+    <div id="startScreen" class="start-screen">
+        <div class="story-title">Chronicles of the<br>Primal Dragons</div>
+        <div class="author-line">✏️ Story: Chris &nbsp;&nbsp;|&nbsp;&nbsp; 🎨 Illustration: Eva &nbsp;&nbsp;|&nbsp;&nbsp; 🧸 Character: Poca</div>
+        <div class="story-blurb">
+            Three dragons. One prison. A forgotten truth.<br>
+            When ancient guardians meet a scientist who refuses to give up,<br>
+            the world teeters between destruction and hope.<br>
+            A tale of wounds, memory, and the courage to remember.
+        </div>
+        <button class="start-btn" id="startBtn"><i class="fas fa-paintbrush"></i> begin reading</button>
+    </div>
+
+    <!-- reading area -->
+    <div id="readingArea" class="reading-area">
+        <div style="text-align:center; margin-bottom:1rem;">
+            <div class="story-title" style="font-size:2rem;">Chronicles of the Primal Dragons</div>
+            <div class="author-line" style="font-size:0.9rem;">Story: Chris &nbsp;|&nbsp; Illustration: Eva &nbsp;|&nbsp; Character: Poca</div>
+        </div>
+
+        <div class="doodle-tabs">
+            <button class="tab-btn" data-panel="chaptersPanel"><i class="fas fa-book"></i> chapters</button>
+            <button class="tab-btn" data-panel="illustPanel"><i class="fas fa-paintbrush"></i> 🎨 illustrations</button>
+            <button class="tab-btn" data-panel="rolesPanel"><i class="fas fa-mask"></i> characters</button>
+            <button class="tab-btn" data-panel="socialPanel"><i class="fas fa-comments"></i> community</button>
+            <button class="tab-btn" data-panel="aboutPanel"><i class="fas fa-info-circle"></i> about</button>
+        </div>
+
+        <div id="chaptersPanel" class="collapsible-panel"><div class="chapter-list" id="chapterList"></div></div>
+        <div id="illustPanel" class="collapsible-panel"><div id="galleryContainer" class="gallery-waterfall"></div></div>
+        <div id="rolesPanel" class="collapsible-panel"><div class="role-posters" id="rolePosters"></div></div>
+        <div id="socialPanel" class="collapsible-panel"><div id="socialFeed"></div></div>
+        <div id="aboutPanel" class="collapsible-panel">
+            <div class="about-meta"><i class="fas fa-feather-alt"></i> <strong>Chronicles of the Primal Dragons</strong></div>
+            <div class="about-meta">✏️ Story: Chris &nbsp;|&nbsp; 🎨 Illustration: Eva &nbsp;|&nbsp; 🧸 Character design: Poca</div>
+            <div class="about-text">
+                <strong>🌸 what this story wants to tell us —</strong><br><br>
+                Long, long ago, humans looked up at the stars with clear eyes, kissed the land, and thanked the sea.<br>
+                Then we forgot. But not because we were born greedy — because something dark planted a seed inside us: <em>never enough</em>.<br><br>
+                The mountains, the sky, the ocean — they are not just resources. They are living guardians.<br>
+                Every mountain dug out is Atlas's wound. Every sky polluted is Uranos's struggle to breathe. Every river dirtied is Tiamat's tear.<br><br>
+                But this story does not end in despair.<br>
+                Because one person refused to give up. Because three dragons chose to believe.<br>
+                Because — most people, in the deepest night, still heard the voice of their own soul.<br><br>
+                True strength is not destruction. It is <em>remembering</em>.<br>
+                Remembering that we were once children of this planet.<br>
+                Remembering that protecting nature is not about saving dragons — it is about saving ourselves.<br><br>
+                As long as you are still willing to look up at the stars, there is still light in this world.<br><br>
+                💕 <strong>Thank you for reading this story.</strong>
+            </div>
+        </div>
+
+        <div id="chaptersContainer"></div>
+    </div>
+</div>
+
+<!-- 返回首頁按鈕 -->
+<button id="homeBtn" class="home-btn" style="display: none;"><i class="fas fa-home"></i></button>
+<!-- back to top button -->
+<button id="backToTopBtn" class="back-to-top" style="display: none;"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+// ========== 插圖畫廊設定（獨立的，與章節無關）==========
+// 請在這裡加入您的插圖，想放幾張就放幾張
+const GALLERY = [
+    { src: "images/Chris/1.png", title: "Atlas Awakening", alt: "" },
+    { src: "images/Chris/2.png", title: "Atlas", alt: "" },
+    { src: "images/Chris/8.png", title: "Forests growing back on Atlas's back", alt: "" },
+    { src: "images/Chris/4.png", title: "Mining Tunnels on Atlas's Back", alt: "" },
+    { src: "images/Chris/5.png", title: "Atlas", alt: "" },
+    { src: "images/6.png", title: "animal come back", alt: "" },
+    { src: "images/Poca/1.png", title: "Uranos Flying into the Skies", alt: "" },
+    { src: "images/Poca/4.png", title: "Three Dragons Meeting Face to Face", alt: "" },
+    { src: "images/3.png", title: "Three dragons were born", alt: "" },
+    { src: "images/12.png", title: "Uranos", alt: "" },
+    { src: "images/Poca/8.png", title: "Uranos", alt: "" },
+    { src: "images/Eva/4.1.png", title: "Greedy", alt: "" },
+    { src: "images/Eva/4.2.png", title: "Humans who sailed on the sea", alt: "" },
+    { src: "images/Eva/7.png", title: "The world was damaged", alt: "" },
+    { src: "images/Eva/9.2.png", title: "Tiamat Rising from the Sea", alt: "" },
+    { src: "images/7.png", title: "Coral coming back to life", alt: "" },
+    { src: "images/13.png", title: "A little girl", alt: "" },
+    { src: "images/11.png", title: "Three dragons watching from the sky", alt: "" },
+    { src: "images/10.png", title: "Grandma nad a little girl", alt: "" },
+
+    // 可以在這裡繼續增加，例如：
+    // { src: "images/gallery7.jpg", title: "角色設計稿", alt: "角色草圖" },
+];
+
+// ========== 圖片路徑設定（章節插圖）==========
+const IMAGES = {
+    chapter1_left: null, chapter1_right: null,
+    chapter2_left: null, chapter2_right: null,
+    chapter3_left: null, chapter3_right: null,
+    chapter4_left: null, chapter4_right: null,
+    chapter5_left: null, chapter5_right: null,
+    chapter6_left: null, chapter6_right: null,
+    chapter7_left: null, chapter7_right: null,
+    chapter8_left: null, chapter8_right: null,
+    chapter9_left: null, chapter9_right: null,
+    chapter10_left: null, chapter10_right: null,
+    chapter11_left: null, chapter11_right: null,
+    chapter12_left: null, chapter12_right: null,
+    chapter13_left: null, chapter13_right: null,
+    chapter14_left: null, chapter14_right: null,
+    atlas_poster: "images/Chris/8.1.png",
+    uranos_poster: "images/Poca/5.1.png",
+    tiamat_poster: "images/Eva/9.3.png",
+    social_atlas: "images/Chris/8.1.png",
+    social_uranos: "images/Poca/5.1.png",
+    social_tiamat: "images/Eva/9.3.png",
+};
+
+const DEFAULT_EMOJIS = {
+    chapter1_left: "🌋🥚", chapter1_right: "🐉🌌",
+    chapter2_left: "🌊👁️", chapter2_right: "🕳️🌑",
+    chapter3_left: "🌌💔", chapter3_right: "⚡👁️",
+    chapter4_left: "🏔️🌊✨", chapter4_right: "🐉💬",
+    chapter5_left: "🧑🌱", chapter5_right: "🕊️💧",
+    chapter6_left: "🔬🧬", chapter6_right: "🕳️👁️",
+    chapter7_left: "🧪✨", chapter7_right: "🐉🧑",
+    chapter8_left: "⚖️🌍", chapter8_right: "🐉🤝",
+    chapter9_left: "🌍💫", chapter9_right: "👂❤️",
+    chapter10_left: "🌑⚔️", chapter10_right: "🔥🧠",
+    chapter11_left: "🛡️💞", chapter11_right: "🌈🕊️",
+    chapter12_left: "🌳🧹", chapter12_right: "💙🌊",
+    chapter13_left: "🏔️🌊🌌", chapter13_right: "💞🐉",
+    chapter14_left: "🌊🕳️", chapter14_right: "✨🐉",
+    atlas_poster: "⛰️🐉",
+    uranos_poster: "🌌✨",
+    tiamat_poster: "🌊🐉",
+    social_atlas: "⛰️",
+    social_uranos: "🌌",
+    social_tiamat: "🌊",
+};
+
+function getImageOrEmoji(imgPath, defaultEmoji) {
+    if (imgPath && imgPath !== null) {
+        return `<img src="${imgPath}" alt="illustration">`;
+    }
+    return `<span>${defaultEmoji}</span>`;
+}
+
+function getPosterImage(imgPath, defaultEmoji) {
+    if (imgPath && imgPath !== null) {
+        return `<img src="${imgPath}" alt="character">`;
+    }
+    return `<span>${defaultEmoji}</span>`;
+}
+
+function getAvatarImage(imgPath, defaultEmoji) {
+    if (imgPath && imgPath !== null) {
+        return `<img src="${imgPath}" class="avatar-img" alt="avatar">`;
+    }
+    return `<span class="avatar-emoji">${defaultEmoji}</span>`;
+}
+
+// ========== 故事內容（14章）==========
+const chaptersData = [
+    { id:1, title:"Prologue: The First Tear", leftKey:"chapter1_left", rightKey:"chapter1_right", 
+      content:"When the world was still young, the sky had just separated from the ground, and the seas gathered in the deepest places. No one knew how life was formed. In the deep ocean where hot magma met cold water, in the highest skies under the stars, and in the cracks where lava cooled into land — there were three awarenesses, beings that opened their eyes at almost the same time, as a form of dragons.\n\nThe first to wake was Atlas. His weight was heavy like stone. His back lifted up the first mountains, and his breath became the first wind. Every step he took made the ground tremble. He was the guardian of the ground — the spirit of mountains, forests, and deserts. But he had no friend, no voice, and no one could answer his calls.\n\nThe second to wake was Uranos. His body was made of stardust, his silver-blue body colored by moonlight. He spread his wings made of stars and galaxies and flew into the skies.\n\nThe last to wake was Tiamat. In the deep sea where sunlight could not reach, her body was clear like crystal. She rose toward the surface and saw the glowing clouds that Uranos had made. She knew then that she was not alone.\n\nNone of them knew that, at the deepest trench, someone was waiting there. He had waited a very long time. He only believed one thing: one day, he would escape. And to do so, he would need humans." },
+    { id:2, title:"Chapter One: The Source of Pain", leftKey:"chapter2_left", rightKey:"chapter2_right",
+      content:"Tiamat first felt something wrong on a night with no moon. Her left eye kept twitching — not just darkness, but something inside it. She dove toward the deepest trench, where she was born. She saw a crack, not made by earth movements, but torn open by an older, darker power. Inside there was no magma, no sea, only blackness that even light could not escape from.\n\nA voice spoke inside her mind: 'You finally came.'\n\n'Who are you?' she asked.\n\n'I'm what you all locked away,' the voice laughed. 'You three thought you were protecting the world. But you were only guarding a prison.'\n\nPain shot through her — Atlas's pain. Through the meeting point of sea and earth, she felt him lying on a collapsing mountain, seeing another crack in the depths of the ground. A dark one that swallowed everything." },
+    { id:3, title:"Chapter Two: Two Cracks", leftKey:"chapter3_left", rightKey:"chapter3_right",
+      content:"Uranos was shaking high in the sky. He saw a crack not in the sky but in space itself, swallowing starlight. He remembered asking long ago: 'Why do I need to protect this world?' No one answered. But now he knew — they were not protecting the world; they were guarding a prison. Something inside that prison was trying to escape.\n\nA voice sounded in his mind: 'Uranos.'\n\n'Tiamat?'\n\n'Do you see it?'\n\n'Yes.'\n\n'Atlas sees it too. We need to talk — on the sea. Now.'" },
+    { id:4, title:"Chapter Three: The Three Dragons Meet", leftKey:"chapter4_left", rightKey:"chapter4_right",
+      content:"For the first time, the three dragons met — not to celebrate, but to face the question they had avoided for billions of years. Tiamat floated on the sea, Atlas came from the land, Uranos came down from the sky. They looked at one another, at their wounds from mining, pollution, plastic waste.\n\n'What are we really protecting?' Uranos asked.\n\nNo one answered. They only knew their duty, not where it came from.\n\nTiamat remembered a voice before she woke: 'You are the guardian. Never let that thing come out.' She pointed toward the invisible crack deep in the sea. 'That thing.'" },
+    { id:5, title:"Chapter Four: Human Memory", leftKey:"chapter5_left", rightKey:"chapter5_right",
+      content:"Atlas was the closest to humans. He remembered when humans first appeared — they walked carefully, touched tree bark gently, looked at him like children looking at a father. They only took what they needed. But later, humans changed suddenly, as if someone pressed a switch. Forests disappeared, mines drilled into his bones.\n\nThe three dragons thought it was human choice. But looking at the black cracks, they wondered: what if the endless greed had been placed there by that thing? At the moment humans changed, all the cracks grew bigger at the same time." },
+    { id:6, title:"Chapter Five: The Sleepless Scientist", leftKey:"chapter6_left", rightKey:"chapter6_right",
+      content:"Her name was Lin Wei. For three months she had not slept, analysing a gene sample from ancient human remains. Deep inside 'junk DNA', she found a mark that did not belong to any living thing — it looked like a crack.\n\nA voice spoke: 'You should not be looking at this.'\n\n She fainted. When she woke, she was in endless darkness. Two eyes appeared, darker than darkness itself. 'I am your father. I am your desire. I am the abyss you can never fill. I am your Void Heart.'" },
+    { id:7, title:"Chapter Six: Humans Are Not the Enemy", leftKey:"chapter7_left", rightKey:"chapter7_right",
+      content:"Lin Wei woke on the lab floor. The crack‑like mark was real. She found a flaw inside that sequence — an area that thing could not reach: the true human soul, pure from ancient times. She needed people who still looked at stars, kissed the land, respected the sea.\n\nShe walked outside into the rain and whispered: 'If you can hear me… please help me.'\n\n The rain stopped. Above her, huge wings made of auroras and galaxies — Uranos. 'We heard you,' he said." },
+    { id:8, title:"Chapter Seven: Choice", leftKey:"chapter8_left", rightKey:"chapter8_right",
+      content:"Uranos brought Lin Wei to meet Atlas and Tiamat. The three dragons and one human stood face to face. 'You want humans to fight the one who created them,' Atlas said. 'That may mean the end of humanity.'\n\n'I know,' Lin Wei said. 'But if we do nothing, we will end anyway. Together — dragons, humans, all life — we can seal it away forever.' She showed them the flaw. 'Make it bigger. Let humans hear their true soul. Just once, and they will remember who they are.'\n\nAfter a long silence, Atlas nodded. Then Tiamat, then Uranos." },
+    { id:9, title:"Chapter Eight: The Moment for All Humans", leftKey:"chapter9_left", rightKey:"chapter9_right",
+      content:"That day, the world stopped. Every human heard one voice from deep inside their hearts — their true soul, suppressed for tens of thousands of years. Some heard childhood memories, some heard ancestors, some heard the earth breathing.\n\nIn that moment, all humans cried. Not with sadness, but with awakening. They remembered who they had been, who they were supposed to become.\n\nThen the moment passed, but most ordinary people had changed. They walked outside and looked up at the sky. The three dragons stood side by side, saying nothing. Lin Wei stepped forward: 'Now, we act together.'" },
+    { id:10, title:"Chapter Nine: The Deep Abyss Strikes Back", leftKey:"chapter10_left", rightKey:"chapter10_right",
+      content:"The thing in the abyss roared. It awakened its 'backup program' inside greedy humans — politicians, corrupt businesspeople. War began. Not between humans and dragons, but between humans and humans: those who had awakened and those still controlled.\n\nThe three dragons watched in pain but did not intervene. 'This is humanity's war,' Atlas said. 'They must win it by themselves.'\n\n'They will not lose,' Tiamat said calmly. 'They remember who they are now. That is stronger than any program.'" },
+    { id:11, title:"Chapter Eleven: Repair", leftKey:"chapter11_left", rightKey:"chapter11_right",
+      content:"After the war, humans began to repair the world. They planted millions of trees; Atlas felt roots grow again. They cleaned the oceans; Tiamat felt water becoming clear. They purified the sky; Uranos breathed easier. Animals recovered. Everything was slower than destruction, but they were doing it.\n\nA little girl ran to the shore and waved at Tiamat. Tiamat gently moved her tail, making a small wave. The girl laughed happily. That was the oldest conversation between humans and nature." },
+    { id:12, title:"Chapter Twelve: The Bond of the Three Dragons", leftKey:"chapter12_left", rightKey:"chapter12_right",
+      content:"On quiet nights, Tiamat felt Atlas's mountains stretching into the sea, and Uranos's wind creating waves. Three guardians, one body: the earth is the bones, the sky is the breath, the ocean is the blood. To hurt one is to hurt all. Now they were no longer alone — because they had each other, and because they had humans who finally remembered who they were." },
+    { id:13, title:"Chapter Thirteen: A New Day", leftKey:"chapter13_left", rightKey:"chapter13_right",
+      content:"Many years later, Lin Wei grew old. Her hair turned white and her steps became slow, but every day she still walked to the sea and sat on the stone she loved most.\n\nSometimes she saw Tiamat rise from the water. Sometimes she saw Uranos shining in the clouds. Sometimes she felt Atlas shaking softly under her feet.\n\nThey did not speak. They did not need to.\n\nShe knew they were there. They knew she was there.\n\nThat was enough." },
+    { id:14, title:"Epilogue: The Crack and Hope", leftKey:"chapter14_left", rightKey:"chapter14_right",
+      content:"Very deep under the sea, the crack was still there — black, hungry. But beside it, Tiamat lay quietly. Humans were no longer feeding it with endless greed. The thing was weaker. Behind her, countless lives grew; fish swam past, coral returned. On the surface, the little girl was still waving.\n\n'You can wait,' Tiamat said to the crack. 'We can wait too. But your waiting is hunger. Our waiting is hope. And they have learned.'\n\nThe crack shrank a little. Tiamat smiled and sank deeper, continuing her waiting — but this time, not alone. As long as humans remembered, the world would remain beautiful." }
+];
+
+// 角色資料
+const rolesData = [
+    { name:"Atlas", posterKey:"atlas_poster", desc:"Guardian of earth, ancient & steady", 
+      chatScript:[
+          { q:"🌍 Do you feel pain from mining?", a:"Every tunnel carved into me is like a splinter in my bones. But trees growing back? That is a gentle kiss." },
+          { q:"🏔️ Why did you wait so long?", a:"Because I believed humans would remember. And finally, you did." },
+          { q:"💚 What is your hope?", a:"That children will run on my meadows without fear, and that mountains will stay mountains." }
+      ] },
+    { name:"Uranos", posterKey:"uranos_poster", desc:"Sky dragon, starlight & storms",
+      chatScript:[
+          { q:"☁️ Why did you help Lin Wei?", a:"Because she asked with an honest heart. And I was tired of watching the sky weep." },
+          { q:"⭐ What hurts you most?", a:"Smoke that chokes the stars. But clean air feels like a forgotten song." },
+          { q:"🌠 A message to humans?", a:"Look up. The universe is vast, but you are not alone. Never were." }
+      ] },
+    { name:"Tiamat", posterKey:"tiamat_poster", desc:"Ocean guardian, crystal & tide",
+      chatScript:[
+          { q:"🌊 How do you feel about plastic waste?", a:"Like thorns in my blood. But every time someone cleans a beach, I feel a little lighter." },
+          { q:"🐟 What makes you happy?", a:"The return of whales. A child's laughter by the shore. Waves that are clear again." },
+          { q:"💧 Your final wish?", a:"That humans never forget: the sea is not a dump. It is a living heart." }
+      ] }
+];
+
+// 社群貼文
+let socialPosts = [
+    { id:1, role:"Atlas", avatarKey:"social_atlas", handle:"@ancient_earth", time:"2h ago", 
+      text:"I felt the first new forest being planted today. Young trees, but their roots are full of hope.", 
+      likes:56, liked:false, 
+      comments:[{ id:101, author:"mountain_lover", text:"We will keep planting! 🌲", likes:12, liked:false },
+                { id:102, author:"old_oak", text:"The earth remembers your patience.", likes:7, liked:false }] },
+    { id:2, role:"Uranos", avatarKey:"social_uranos", handle:"@stardust_wings", time:"yesterday", 
+      text:"For the first time in centuries, the night sky is clear over the northern valleys. You can see the Milky Way again.", 
+      likes:203, liked:false, 
+      comments:[{ id:201, author:"stargazer", text:"I saw it too! cried a little", likes:34, liked:false }] },
+    { id:3, role:"Tiamat", avatarKey:"social_tiamat", handle:"@deep_tide", time:"5h ago", 
+      text:"A pod of whales sang near the surface this morning. The ocean is healing.", 
+      likes:178, liked:false, 
+      comments:[{ id:301, author:"sea_child", text:"Thank you for protecting them 🐋", likes:23, liked:false }] }
+];
+
+// ========== 核心功能 ==========
+let loadedMax = 0, activePanel = null, currentChatModal = null;
+let chatHistoryMap = new Map();
+let commentsOpenState = {};
+
+// 渲染插圖畫廊（瀑布流）
+function renderGallery() {
+    const container = document.getElementById('galleryContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    GALLERY.forEach(item => {
+        const galleryDiv = document.createElement('div');
+        galleryDiv.className = 'gallery-item';
+        galleryDiv.innerHTML = `
+            <img src="${item.src}" alt="${item.alt}" loading="lazy">
+            <div class="gallery-caption">${item.title}</div>
+        `;
+        galleryDiv.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openLightbox(item.src, item.title);
+        });
+        container.appendChild(galleryDiv);
+    });
+}
+
+// Lightbox 彈出視窗
+function openLightbox(imgSrc, title) {
+    const existing = document.querySelector('.lightbox');
+    if (existing) existing.remove();
+    
+    const lightbox = document.createElement('div');
+    lightbox.className = 'lightbox';
+    lightbox.innerHTML = `
+        <div class="lightbox-content">
+            <img src="${imgSrc}" alt="${title}">
+            <div class="lightbox-caption">${title}</div>
+            <div class="lightbox-close"><i class="fas fa-times"></i></div>
+        </div>
+    `;
+    document.body.appendChild(lightbox);
+    
+    const closeBtn = lightbox.querySelector('.lightbox-close');
+    closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        lightbox.remove();
+    });
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) lightbox.remove();
+    });
+    document.addEventListener('keydown', function escHandler(e) {
+        if (e.key === 'Escape') {
+            lightbox.remove();
+            document.removeEventListener('keydown', escHandler);
+        }
+    });
+}
+
+function renderChapter(ch, append=true) {
+    const container = document.getElementById('chaptersContainer');
+    const block = document.createElement('div');
+    block.className = 'chapter-block';
+    block.setAttribute('data-chid', ch.id);
+    
+    const leftImg = getImageOrEmoji(IMAGES[ch.leftKey], DEFAULT_EMOJIS[ch.leftKey]);
+    const rightImg = getImageOrEmoji(IMAGES[ch.rightKey], DEFAULT_EMOJIS[ch.rightKey]);
+    
+    block.innerHTML = `
+        <div class="left-doodle"><div class="doodle-img doodle-animate">${leftImg}</div></div>
+        <div class="mid-story">
+            <div class="story-content">${ch.content.replace(/\n/g, '<br>')}</div>
+            <div class="continue-wrapper" id="cw-${ch.id}"><button class="continue-btn" data-cid="${ch.id}"><i class="fas fa-arrow-right"></i> continue</button></div>
+        </div>
+        <div class="right-doodle"><div class="doodle-img doodle-animate">${rightImg}</div></div>
+    `;
+    if (append) {
+        if (ch.id > 1 && document.querySelector(`.chapter-block[data-chid='${ch.id-1}']`)) {
+            const sep = document.createElement('div'); sep.className = 'chapter-separator separator-animate'; sep.innerHTML = '~~~~~~~~ ✿ ~~~~~~~~';
+            container.appendChild(sep);
+        }
+        container.appendChild(block);
+    } else container.prepend(block);
+    block.style.animation = 'none'; block.offsetHeight; block.style.animation = 'fadeInUp 0.6s ease-out forwards';
+    const btn = block.querySelector('.continue-btn');
+    if (btn) btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        btn.style.display = 'none';
+        const nextId = ch.id+1;
+        if (nextId <= chaptersData.length) {
+            const existing = document.querySelector(`.chapter-block[data-chid='${nextId}']`);
+            if (!existing) { renderChapter(chaptersData.find(c=>c.id===nextId), true); loadedMax = nextId; }
+        } else {
+            btn.innerHTML = '<i class="fas fa-check"></i> 📖 Thank you for reading ✨';
+            btn.disabled = true; btn.style.opacity='0.8';
+        }
+    });
+}
+
+function resetToHome() {
+    if (activePanel) {
+        const openPanel = document.getElementById(activePanel);
+        if (openPanel) openPanel.classList.remove('panel-open');
+        activePanel = null;
+    }
+    document.querySelectorAll('.collapsible-panel').forEach(panel => {
+        panel.classList.remove('panel-open');
+    });
+    loadedMax = 0;
+    if (currentChatModal) currentChatModal.remove();
+    currentChatModal = null;
+    chatHistoryMap.clear();
+    commentsOpenState = {};
+    document.getElementById('chaptersContainer').innerHTML = '';
+    document.getElementById('readingArea').style.display = 'none';
+    document.getElementById('startScreen').style.display = 'flex';
+    document.getElementById('homeBtn').style.display = 'none';
+    document.getElementById('backToTopBtn').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function loadInit() { document.getElementById('chaptersContainer').innerHTML = ''; renderChapter(chaptersData[0], true); loadedMax = 1; }
+function ensureChapterLoaded(targetId) {
+    if (targetId > loadedMax) for (let i=loadedMax+1; i<=targetId; i++) { let chap = chaptersData.find(c=>c.id===i); if(chap && !document.querySelector(`.chapter-block[data-chid='${i}']`)) renderChapter(chap, true); loadedMax = i; }
+}
+
+function buildDirectory() {
+    const chapDiv = document.getElementById('chapterList'), illDiv = document.getElementById('illustList');
+    if (chapDiv) chapDiv.innerHTML = '';
+    if (illDiv) illDiv.innerHTML = '';
+    chaptersData.forEach(ch => {
+        if (chapDiv) {
+            let ci = document.createElement('div'); ci.className='chapter-item'; ci.innerHTML=`<i class="fas fa-feather-alt"></i> ${ch.title}`;
+            ci.onclick = () => { ensureChapterLoaded(ch.id); setTimeout(()=>{ let t=document.querySelector(`.chapter-block[data-chid='${ch.id}']`); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); },100); if(activePanel) document.getElementById(activePanel).classList.remove('panel-open'); activePanel=null; };
+            chapDiv.appendChild(ci);
+        }
+    });
+}
+
+function buildRoles() {
+    const container = document.getElementById('rolePosters'); if(!container) return;
+    container.innerHTML = '';
+    rolesData.forEach((r, idx) => {
+        let posterHtml = getPosterImage(IMAGES[r.posterKey], DEFAULT_EMOJIS[r.posterKey]);
+        let card = document.createElement('div'); card.className='role-card';
+        card.innerHTML = `<div class="poster-img">${posterHtml}</div><div class="role-name">${r.name}</div><div class="role-desc">${r.desc}</div><button class="chat-btn" data-idx="${idx}"><i class="fas fa-comment-dots"></i> chat</button>`;
+        container.appendChild(card);
+    });
+    document.querySelectorAll('.chat-btn').forEach(btn => btn.addEventListener('click', (e) => { let idx = parseInt(btn.dataset.idx); openChat(idx); }));
+}
+
+function openChat(roleIdx) {
+    if (currentChatModal) currentChatModal.remove();
+    const role = rolesData[roleIdx];
+    const modal = document.createElement('div'); modal.className = 'chat-modal';
+    modal.innerHTML = `
+        <div class="chat-header">
+            <div class="chat-header-left"><i class="fas fa-comment"></i> chat with ${role.name}</div>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <div class="font-controls"><button class="font-btn" id="fontMinus">A⁻</button><button class="font-btn" id="fontPlus">A⁺</button></div>
+                <button class="close-chat">✕</button>
+            </div>
+        </div>
+        <div class="chat-history" id="chatHistory-${roleIdx}"></div>
+        <div class="chat-options" id="chatOptions-${roleIdx}"></div>
+        <div class="resize-handle"></div>
+    `;
+    document.body.appendChild(modal); currentChatModal = modal;
+    
+    let isDrag = false, startX, startY, startLeft, startTop;
+    const header = modal.querySelector('.chat-header');
+    header.addEventListener('mousedown', (e) => {
+        if (e.target.classList.contains('close-chat') || e.target.classList.contains('font-btn')) return;
+        isDrag = true; startX = e.clientX; startY = e.clientY;
+        let rect = modal.getBoundingClientRect();
+        startLeft = rect.left; startTop = rect.top;
+        modal.style.left = startLeft + 'px'; modal.style.top = startTop + 'px';
+        modal.style.right = 'auto'; modal.style.bottom = 'auto';
+        e.preventDefault();
+    });
+    window.addEventListener('mousemove', (e) => { if(isDrag){ let dx=e.clientX-startX, dy=e.clientY-startY; modal.style.left=(startLeft+dx)+'px'; modal.style.top=(startTop+dy)+'px'; } });
+    window.addEventListener('mouseup', () => { isDrag=false; });
+    
+    const handle = modal.querySelector('.resize-handle');
+    let isResize = false, startW, startH, startMouseX, startMouseY;
+    handle.addEventListener('mousedown', (e) => { isResize=true; startW=modal.offsetWidth; startH=modal.offsetHeight; startMouseX=e.clientX; startMouseY=e.clientY; e.preventDefault(); });
+    window.addEventListener('mousemove', (e) => { if(isResize){ let dw=e.clientX-startMouseX, dh=e.clientY-startMouseY; let newW=Math.max(300, startW+dw); let newH=Math.max(280, startH+dh); modal.style.width=newW+'px'; modal.style.height=newH+'px'; } });
+    window.addEventListener('mouseup', () => { isResize=false; });
+    
+    let currentFontSize = 14;
+    const historyDiv = modal.querySelector('.chat-history');
+    const optionsDiv = modal.querySelector(`#chatOptions-${roleIdx}`);
+    function applyFontSize() { historyDiv.style.fontSize = currentFontSize + 'px'; Array.from(optionsDiv.querySelectorAll('.chat-opt')).forEach(btn => btn.style.fontSize = (currentFontSize-2)+'px'); }
+    modal.querySelector('#fontPlus').onclick = () => { if(currentFontSize<24){ currentFontSize+=2; applyFontSize(); } };
+    modal.querySelector('#fontMinus').onclick = () => { if(currentFontSize>12){ currentFontSize-=2; applyFontSize(); } };
+    
+    const stored = chatHistoryMap.get(roleIdx) || [];
+    stored.forEach(entry => { let bubble = document.createElement('div'); bubble.className = entry.type === 'user' ? 'chat-bubble-user' : 'chat-bubble-role'; bubble.innerText = entry.text; historyDiv.appendChild(bubble); });
+    if(stored.length===0){ let greet = document.createElement('div'); greet.className='chat-bubble-role'; greet.innerText=`✨ ${role.name}: Hello, wanderer. Ask me something.`; historyDiv.appendChild(greet); stored.push({type:'role', text:`✨ ${role.name}: Hello, wanderer. Ask me something.`}); chatHistoryMap.set(roleIdx, stored); }
+    applyFontSize();
+    
+    role.chatScript.forEach(sc => {
+        let opt = document.createElement('button'); opt.className='chat-opt'; opt.innerText = sc.q;
+        opt.onclick = () => {
+            let hist = chatHistoryMap.get(roleIdx) || [];
+            hist.push({type:'user', text:`🧑 You: ${sc.q}`}, {type:'role', text:`✨ ${role.name}: ${sc.a}`});
+            chatHistoryMap.set(roleIdx, hist);
+            const newHistory = modal.querySelector('.chat-history');
+            newHistory.innerHTML = '';
+            hist.forEach(entry => { let bubble = document.createElement('div'); bubble.className = entry.type === 'user' ? 'chat-bubble-user' : 'chat-bubble-role'; bubble.innerText = entry.text; newHistory.appendChild(bubble); });
+            newHistory.scrollTop = newHistory.scrollHeight;
+            applyFontSize();
+        };
+        optionsDiv.appendChild(opt);
+    });
+    modal.querySelector('.close-chat').onclick = () => { modal.remove(); currentChatModal=null; };
+    historyDiv.scrollTop = historyDiv.scrollHeight;
+}
+
+function renderSocial() {
+    const feed = document.getElementById('socialFeed'); if(!feed) return;
+    feed.innerHTML = '';
+    socialPosts.forEach(post => {
+        let avatarHtml = getAvatarImage(IMAGES[post.avatarKey], DEFAULT_EMOJIS[post.avatarKey]);
+        let div = document.createElement('div'); div.className='post-card';
+        div.innerHTML = `<div class="post-header"><div>${avatarHtml}</div><div><strong>${post.role}</strong> <span style="font-size:0.7rem;">${post.handle}</span><br><span style="font-size:0.6rem;">${post.time}</span></div></div><div style="margin:10px 0 0 2.5rem;">${post.text}</div><div class="post-stats"><button class="like-btn" data-id="${post.id}"><i class="fa-${post.liked?'solid':'regular'} fa-heart"></i> ${post.likes}</button><button class="comment-toggle" data-id="${post.id}"><i class="far fa-comment"></i> comments (${post.comments.length})</button></div><div class="comments-area" id="comments-${post.id}"></div>`;
+        feed.appendChild(div);
+        const commentsDiv = div.querySelector(`.comments-area`);
+        post.comments.forEach(c => {
+            let cdiv = document.createElement('div'); cdiv.className='comment-item'; cdiv.innerHTML = `<span><strong>${c.author}</strong>: ${c.text}</span><button class="comment-like-btn" data-comment-id="${c.id}" data-post-id="${post.id}"><i class="fa-${c.liked?'solid':'regular'} fa-heart"></i> ${c.likes}</button>`;
+            commentsDiv.appendChild(cdiv);
+        });
+        if (commentsOpenState[post.id]) commentsDiv.classList.add('show');
+        div.querySelector('.like-btn').onclick = (e) => { e.stopPropagation(); post.liked = !post.liked; post.likes += post.liked?1:-1; renderSocial(); };
+        div.querySelector('.comment-toggle').onclick = (e) => { e.stopPropagation(); const area = document.getElementById(`comments-${post.id}`); area.classList.toggle('show'); commentsOpenState[post.id] = area.classList.contains('show'); };
+        div.querySelectorAll('.comment-like-btn').forEach(btn => {
+            btn.onclick = (e) => { e.stopPropagation(); let pid = parseInt(btn.dataset.postId), cid = parseInt(btn.dataset.commentId); let p = socialPosts.find(p=>p.id===pid); let com = p.comments.find(c=>c.id===cid); com.liked = !com.liked; com.likes += com.liked?1:-1; renderSocial(); };
+        });
+    });
+}
+
+function initTabs() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+            let panelId = btn.getAttribute('data-panel'), panel = document.getElementById(panelId);
+            if (activePanel === panelId) { panel.classList.remove('panel-open'); activePanel = null; }
+            else { if(activePanel) document.getElementById(activePanel).classList.remove('panel-open'); panel.classList.add('panel-open'); activePanel = panelId; }
+        };
+    });
+}
+
+const backBtn = document.getElementById('backToTopBtn');
+const homeBtn = document.getElementById('homeBtn');
+
+function initBackToTop() {
+    if(backBtn) backBtn.onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if(homeBtn) homeBtn.onclick = resetToHome;
+    
+    const readingArea = document.getElementById('readingArea');
+    const observer = new MutationObserver(() => {
+        const isVisible = readingArea.style.display === 'block';
+        if(backBtn) backBtn.style.display = isVisible ? 'flex' : 'none';
+        if(homeBtn) homeBtn.style.display = isVisible ? 'flex' : 'none';
+    });
+    observer.observe(readingArea, { attributes: true, attributeFilter: ['style'] });
+    window.addEventListener('scroll', () => {
+        if (readingArea.style.display === 'block' && backBtn) backBtn.style.opacity = window.scrollY > 300 ? '0.9' : '0.5';
+    });
+    if(backBtn) backBtn.style.display = 'none';
+    if(homeBtn) homeBtn.style.display = 'none';
+}
+
+document.getElementById('startBtn').onclick = () => {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('readingArea').style.display = 'block';
+    loadInit(); 
+    buildDirectory(); 
+    buildRoles(); 
+    renderSocial(); 
+    renderGallery();   // 渲染插圖畫廊
+    initTabs();
+    if(backBtn) backBtn.style.display = 'flex';
+    if(homeBtn) homeBtn.style.display = 'flex';
+};
+initBackToTop();
+</script>
+</body>
+</html>
